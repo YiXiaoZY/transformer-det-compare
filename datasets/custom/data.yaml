@@ -1,0 +1,9 @@
+# 自定义 YOLO 格式数据集模板
+# 将 yaml 路径写入 config.yaml -> data.yaml
+
+path: datasets/custom
+train: images/train
+val: images/val
+
+names:
+  0: defect

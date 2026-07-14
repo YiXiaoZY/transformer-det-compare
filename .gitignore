@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# 训练产物与结果（体积大，本地保留即可）
+runs/
+results/
+
+# 模型权重（勿上传）
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# 数据集缓存（保留模板与说明）
+datasets/coco128/
+datasets/custom/images/
+datasets/custom/labels/
+*.cache
+
+.DS_Store
+Thumbs.db

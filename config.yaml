@@ -1,0 +1,51 @@
+# Transformer 目标检测对比实验配置
+# 默认在 COCO128 小样本上快速跑通；可替换为自有 YOLO 格式数据集 yaml
+
+project_name: transformer-det-compare
+
+data:
+  # Ultralytics 数据集描述文件（相对项目根目录或绝对路径）
+  # 首次运行会自动下载 coco128
+  yaml: coco128.yaml
+  # 自定义数据集示例：
+  # yaml: datasets/custom/data.yaml
+
+train:
+  epochs: 30
+  imgsz: 640
+  batch: 16         # GPU 下会自动按显存调整；4060 约 16(YOLO) / 8(RTDETR)
+  device: auto      # auto | 0 | cuda:0 | cpu
+  amp: true          # GPU 混合精度加速
+  cache: disk        # GPU 训练缓存数据：false | disk | ram
+  compile: false    # torch.compile（可选，Windows 上可能不稳定）
+  workers: 4
+  seed: 42
+  patience: 15
+  project: runs/train
+  save: true
+
+models:
+  yolo:
+    name: yolov8n.pt
+    label: YOLOv8n
+    type: cnn
+  rtdetr:
+    name: rtdetr-l.pt
+    label: RT-DETR-L
+    type: transformer
+  # 可选：TorchVision 预训练 DETR，仅做零样本/微调推理对比（训练很慢）
+  detr_tv:
+    enabled: false
+    name: detr_resnet50
+    label: DETR-R50
+    type: transformer
+
+benchmark:
+  warmup: 10
+  repeats: 50
+  imgsz: 640
+  sample_dir: ""      # 留空则使用验证集图片
+
+compare:
+  output_dir: results
+  report_name: comparison_report
