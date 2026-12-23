@@ -1,18 +1,20 @@
-# Transformer 目标检测对比实验（YOLOv8 vs RT-DETR）
+# Transformer Object Detection Comparison (YOLOv8 vs. RT-DETR)
 
-基于 **PyTorch + Ultralytics** 的目标检测对比项目，用于比较：
+English | [简体中文](README.zh-CN.md)
 
-| 模型 | 类型 | 说明 |
+An object detection comparison project based on **PyTorch + Ultralytics**, covering:
+
+| Model | Type | Description |
 |------|------|------|
-| **YOLOv8n** | CNN | 实时检测基线 |
-| **RT-DETR-L** | Transformer | Real-Time DETR，Transformer 检测器 |
-| **DETR-R50**（可选） | Transformer | TorchVision COCO 预训练，仅推理测速参考 |
+| **YOLOv8n** | CNN | Real-time detection baseline |
+| **RT-DETR-L** | Transformer | Real-Time DETR, a Transformer detector |
+| **DETR-R50** (optional) | Transformer | TorchVision, COCO-pretrained, for inference speed reference only |
 
-适合作为简历项目：**PyTorch 训练、Transformer 检测、精度/延迟对比评估**。
+Suitable as a resume project: **PyTorch training, Transformer detection, accuracy / latency evaluation**.
 
 ---
 
-## 环境
+## Environment
 
 ```bash
 cd transformer-det-compare
@@ -21,44 +23,44 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-需要 **Python 3.10+**，建议 **NVIDIA GPU + CUDA 版 PyTorch**。
+Requires **Python 3.10+**. An **NVIDIA GPU + CUDA build of PyTorch** is recommended.
 
-### GPU 检查（训练前建议先跑）
+### GPU check (recommended before training)
 
 ```bash
 python scripts/check_gpu.py
 ```
 
-正常应看到 `CUDA 可用: True` 和你的显卡名称（如 RTX 4060）。  
-训练日志里 `GPU_mem` 应 **大于 0G**，不再是 `0G`（0G 表示在用 CPU）。
+You should see `CUDA 可用: True` (CUDA available) and the name of your GPU (such as RTX 4060).  
+In the training log, `GPU_mem` should be **greater than 0G**; `0G` means the CPU is being used.
 
-若显示 CPU，请重装 GPU 版 PyTorch：
+If it reports CPU, reinstall the GPU build of PyTorch:
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
 ```
 
-### GPU 加速配置（`config.yaml`）
+### GPU acceleration settings (`config.yaml`)
 
 ```yaml
 train:
-  device: auto    # 自动使用 GPU 0
-  amp: true       # 混合精度，显著提速
-  batch: 16       # 4060 约 16(YOLO) / 8(RTDETR)
-  cache: disk     # 缓存数据集，减少 IO 等待
+  device: auto    # use GPU 0 automatically
+  amp: true       # mixed precision, much faster
+  batch: 16       # on a 4060: about 16 (YOLO) / 8 (RT-DETR)
+  cache: disk     # cache the dataset to reduce I/O waits
 ```
 
 ---
 
-## 快速开始（一键实验）
+## Quick start (full experiment)
 
 ```bash
 python scripts/run_all.py
 ```
 
-流程：`训练 YOLO + RT-DETR` → `验证集 mAP` → `推理延迟` → `生成报告`
+Steps: `train YOLO + RT-DETR` → `validation mAP` → `inference latency` → `generate report`
 
-输出：
+Outputs:
 
 - `results/comparison_table.csv`
 - `results/comparison_report.md`
@@ -67,65 +69,65 @@ python scripts/run_all.py
 
 ---
 
-## 分步运行
+## Step by step
 
 ```bash
-# 1. 训练（默认 coco128，自动下载）
+# 1. Train (coco128 by default, downloaded automatically)
 python scripts/train.py --model all
 python scripts/train.py --model yolo
 python scripts/train.py --model rtdetr
 
-# 2. 评估 mAP
+# 2. Evaluate mAP
 python scripts/evaluate.py
 
-# 3. 测速
+# 3. Benchmark speed
 python scripts/benchmark.py
 
-# 4. 生成对比报告
+# 4. Generate the comparison report
 python scripts/compare.py
 
-# 5. 单张推理
+# 5. Run inference on a single image
 python scripts/infer.py --model yolo --weights runs/train/yolov8n/weights/best.pt --source path/to.jpg
 
-# 6.（可选）TorchVision DETR 预训练推理测速
+# 6. (Optional) Benchmark the pretrained TorchVision DETR
 python scripts/detr_tv_baseline.py --image path/to.jpg
 ```
 
 ---
 
-## 配置
+## Configuration
 
-编辑 `config.yaml`：
+Edit `config.yaml`:
 
 ```yaml
 train:
   epochs: 30
   imgsz: 640
   batch: 8
-  device: ""    # 无 GPU 填 cpu
+  device: ""    # set to cpu if there is no GPU
 
 data:
   yaml: ultralytics/cfg/datasets/coco128.yaml
-  # 或: datasets/custom/data.yaml
+  # or: datasets/custom/data.yaml
 ```
 
-自定义数据集说明见 `datasets/README.md`。
+For custom datasets, see `datasets/README.md`.
 
 ---
 
-## 项目结构
+## Project structure
 
 ```
 transformer-det-compare/
 ├── config.yaml
 ├── requirements.txt
 ├── src/
-│   ├── train.py           # YOLO / RT-DETR 训练
-│   ├── evaluate.py        # mAP 评估
-│   ├── benchmark.py       # 延迟/FPS
-│   └── compare_report.py  # 报告与图表
+│   ├── train.py           # YOLO / RT-DETR training
+│   ├── evaluate.py        # mAP evaluation
+│   ├── benchmark.py       # latency / FPS
+│   └── compare_report.py  # report and charts
 ├── scripts/
-│   ├── run_all.py         # 一键流水线
+│   ├── run_all.py         # full pipeline
 │   ├── train.py
 │   ├── evaluate.py
 │   ├── benchmark.py
@@ -133,26 +135,26 @@ transformer-det-compare/
 │   ├── infer.py
 │   └── detr_tv_baseline.py
 ├── datasets/
-└── results/               # 实验输出（运行后生成）
+└── results/               # experiment outputs (created at run time)
 ```
 
 ---
 
-## 简历可写 bullet 示例
+## Example resume bullets
 
-- 基于 **PyTorch（Ultralytics）** 在同一数据集上对比 **YOLOv8n** 与 **RT-DETR-L** 的 mAP 与推理延迟
-- 实现训练、验证、测速与 **自动化对比报告**（CSV / Markdown / 图表）
-- 理解 **Transformer 检测器（DETR/RT-DETR）** 与 CNN 检测器（YOLO）的精度-速度权衡
+- Compared the mAP and inference latency of **YOLOv8n** and **RT-DETR-L** on the same dataset with **PyTorch (Ultralytics)**
+- Implemented training, validation, benchmarking and an **automated comparison report** (CSV / Markdown / charts)
+- Understand the accuracy-speed trade-off between **Transformer detectors (DETR / RT-DETR)** and CNN detectors (YOLO)
 
 ---
 
-## 说明
+## Notes
 
-- **RT-DETR** 是 DETR 的实时改进版本，工程上更易与 YOLO 做公平对比（同一 Ultralytics 训练/评估接口）。
-- **原版 DETR** 完整训练成本高；本项目提供 `detr_tv_baseline.py` 用 COCO 预训练权重做推理参考，不作为主训练链路。
+- **RT-DETR** is a real-time improvement on DETR. In practice it is easier to compare fairly with YOLO, since both use the same Ultralytics training / evaluation interface.
+- Fully training the **original DETR** is expensive. This project provides `detr_tv_baseline.py`, which runs inference with COCO-pretrained weights for reference; it is not part of the main training pipeline.
 
 ---
 
 ## License
 
-学习与研究用途。
+For learning and research purposes.
